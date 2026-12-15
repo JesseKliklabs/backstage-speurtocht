@@ -78,6 +78,11 @@ button{cursor:pointer}
 .spot.live .badge{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #97e0bf55}}
 .banner{background:var(--s2);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;border:1.5px solid var(--tape)}
+.cam{position:relative;aspect-ratio:3/4;max-height:60svh;border-radius:20px;overflow:hidden;background:#0c050d}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam i{position:absolute;inset:18%;border:4px solid var(--tape);border-radius:14px;clip-path:polygon(0 0,28% 0,28% 6%,6% 6%,6% 28%,0 28%,0 72%,6% 72%,6% 94%,28% 94%,28% 100%,72% 100%,72% 94%,94% 94%,94% 72%,100% 72%,100% 28%,94% 28%,94% 6%,72% 6%,72% 0,100% 0,100% 100%,0 100%)}
+.cam::after{content:"";position:absolute;left:22%;right:22%;height:2px;background:var(--tape);box-shadow:0 0 12px var(--tape);top:50%;animation:scanl 2s ease-in-out infinite alternate}
+@keyframes scanl{from{top:22%}to{top:78%}}
 .howto{display:flex;gap:12px;align-items:center;background:var(--s2);border:1.5px solid var(--tape);border-radius:16px;padding:14px}
 .howto svg{flex:none;width:40px;height:40px;color:var(--tape)}
 .tim{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}
@@ -144,13 +149,17 @@ const I18N = {
   begin:'Start de speurtocht', busyStart:'Even geduld…', netErr:'Dat lukte niet. Check of je internet hebt en probeer het opnieuw.', nameErr:'Vul eerst een groepsnaam in.',
   pendingNote:n => `Na het aanmelden opent ${n} vanzelf.`,
   allDone:'Alles afgevinkt', ticked:'locaties afgevinkt', busy:'Bezig:', back:'Terug naar de vraag', seeResult:'Bekijk jullie uitslag',
-  howto:'Scan bij een locatie de QR-code met de camera van je telefoon. De tijd voor die vraag start direct.',
+  howto:'Bij elke locatie hangt een QR-code. Scan hem hier in de app: de tijd voor die vraag start direct.', scanBtn:'QR-code scannen',
+  aimCam:'Richt de camera op de QR-code bij de locatie.', camAlt:'Lukt het niet? Scan de code met de camera-app van je telefoon, dan opent de app vanzelf weer.',
+  camDenied:'De camera kan niet worden geopend. Geef de browser toestemming voor de camera, of scan de code met de camera-app van je telefoon.',
+  notOurs:'Dit is geen QR-code van een locatie van de speurtocht.', cancel:'Terug naar de plattegrond',
   mapNote:'Schematische plattegrond. Kies zelf welke plek je als volgende doet. Lopen telt niet mee voor jullie tijd.',
   finishFirst:n => `Maak eerst ${n} af. Daarna kun je deze locatie scannen.`,
-  timeUp:'De tijd is op.', locked:'Antwoord vastgezet.', yourAns:'Jullie antwoord:', noAns:'Er is geen antwoord gegeven.', atEnd:'Of het goed is, zien jullie aan het eind.',
+  timeUp:'De tijd is op.', locked:'Antwoord vastgezet.', yourAns:'Jullie antwoord:', noAns:'Er is geen antwoord gegeven.', atEnd:'Jullie score zien jullie aan het eind.',
   tickedOne:'Deze locatie is afgevinkt. Loop rustig door naar een volgende plek.', mapBtn:'Naar de plattegrond', lockBtn:'Antwoord vastzetten', mapRun:'Naar de plattegrond, tijd loopt door',
   sending:'Jullie antwoorden worden verstuurd…', offline:'Nog geen verbinding. We proberen het automatisch opnieuw.',
-  people:'personen', scoreLine:t => `goed beantwoord · tijd bij de vragen ${t}`, good:'Goed', bad:'Fout', none:'Geen antwoord', right:'Goed antwoord:',
+  people:'personen', scoreLine:t => `goed beantwoord · tijd bij de vragen ${t}`, none:'Geen antwoord',
+  secret:'Welke antwoorden goed waren, maken we bekend bij de afsluiting. Verklap dus niets aan groepjes die nog bezig zijn!',
   testResult:'In de testmodus is er geen score. Dit hebben jullie gekozen:',
   crew:'Laat dit scherm zien aan de crew bij de uitgang.', moreT:'Benieuwd wat CrossWise nog meer doet?',
   moreP:'CrossWise is de praktijkomgeving van SPOT. Studenten en docenten van Alfa-college, Hanze, NHL Stenden, Noorderpoort en de Rijksuniversiteit Groningen leren daar samen met cultuurprofessionals.',
@@ -164,13 +173,17 @@ const I18N = {
   begin:'Start the hunt', busyStart:'One moment…', netErr:'That did not work. Check your internet connection and try again.', nameErr:'Fill in a group name first.',
   pendingNote:n => `After signing up, ${n} opens automatically.`,
   allDone:'All ticked off', ticked:'locations ticked off', busy:'Now:', back:'Back to the question', seeResult:'See your result',
-  howto:'At a location, scan the QR code with your phone camera. The timer for that question starts right away.',
+  howto:'There is a QR code at every location. Scan it here in the app: the timer for that question starts right away.', scanBtn:'Scan QR code',
+  aimCam:'Point the camera at the QR code at the location.', camAlt:'Not working? Scan the code with your phone\u2019s camera app, and the app opens again by itself.',
+  camDenied:'The camera cannot be opened. Allow the browser to use the camera, or scan the code with your phone\u2019s camera app.',
+  notOurs:'This is not a QR code of a hunt location.', cancel:'Back to the map',
   mapNote:'Schematic map. You choose which spot to do next. Walking does not count towards your time.',
   finishFirst:n => `Finish ${n} first. Then you can scan this location.`,
-  timeUp:'Time is up.', locked:'Answer locked in.', yourAns:'Your answer:', noAns:'No answer was given.', atEnd:'You will find out at the end whether it is right.',
+  timeUp:'Time is up.', locked:'Answer locked in.', yourAns:'Your answer:', noAns:'No answer was given.', atEnd:'You will see your score at the end.',
   tickedOne:'This location is ticked off. Walk calmly to the next spot.', mapBtn:'To the map', lockBtn:'Lock in answer', mapRun:'To the map, the timer keeps running',
   sending:'Sending your answers…', offline:'No connection yet. We will try again automatically.',
-  people:'people', scoreLine:t => `correct · time at the questions ${t}`, good:'Correct', bad:'Wrong', none:'No answer', right:'Correct answer:',
+  people:'people', scoreLine:t => `correct · time at the questions ${t}`, none:'No answer',
+  secret:'We will reveal the correct answers at the closing. So do not tell groups that are still playing!',
   testResult:'Test mode has no score. This is what you chose:',
   crew:'Show this screen to the crew at the exit.', moreT:'Curious what else CrossWise does?',
   moreP:'CrossWise is the practice environment of SPOT, where students and teachers from Alfa-college, Hanze, NHL Stenden, Noorderpoort and the University of Groningen learn together with culture professionals.',
@@ -182,6 +195,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fresh = () => ({lang:'nl', code:'', screen:'start', team:null, size:3, pl:{}, active:null, pick:null, pending:null, notice:null, queue:[], result:null, err:null});
 let S = fresh();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.pl) S = Object.assign(fresh(), s); } catch(e) {}
+if (S.screen === 'scanner') S.screen = 'kaart';
+if (Array.isArray(S.result)) S.result = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 let t = I18N[S.lang] || I18N.nl;
 const tx = (p, k) => (p[S.lang] || p.nl)[k];
@@ -228,7 +243,12 @@ let loading = false;
 async function loadResult() {
  if (!LIVE || loading || S.result) return;
  loading = true;
- try { S.result = await rpc('get_result', {p_team:S.team.id}); S.err = null; save(); }
+  try {
+  let r;
+  try { r = (await rpc('get_score', {p_team:S.team.id}))[0]; }
+  catch(e) { if (e.status !== 404) throw e; const rows = await rpc('get_result', {p_team:S.team.id}); r = {score:rows.filter(x => x.choice != null && x.choice === x.correct).length, total_seconds:rows[0]?.total_seconds}; }
+  S.result = {score:r.score, sec:r.total_seconds}; S.err = null; save();
+ }
  catch(e) { S.err = 'offline'; }
  loading = false;
  if (S.screen === 'uitslag') render();
@@ -293,10 +313,16 @@ const views = {
   <div class="hud"><span class="big">${n}/${N}</span><span>${n === N ? t.allDone : t.ticked}</span><div class="prog"><i style="width:${n/N*100}%"></i></div></div>
   ${act ? `<div class="banner"><span>${t.busy} <b>${esc(tx(act, 'n'))}</b></span><b data-clock>${mmssUp(left(S.pl[act.id]))}</b></div><button class="btn" data-a="open" data-v="${act.id}">${t.back}</button>` : ''}
   ${allDone() ? `<button class="btn" data-a="uitslag">${t.seeResult}</button>` : ''}
-  ${!act && !allDone() ? `<div class="howto">${ICO.scan}<span>${t.howto}</span></div>` : ''}
+  ${!act && !allDone() ? `<button class="btn" data-a="scanner">${ICO.scan}${t.scanBtn}</button><p class="note">${t.howto}</p>` : ''}
   <div class="map">${D.zones.map(([z, wide]) => `<div class="zone ${wide ? 'wide' : ''}"><span>${esc(zn(z))}</span><div class="spots">${P.filter(p => p.z === z).map(spot).join('')}</div></div>`).join('')}</div>
   <p class="note">${t.mapNote}</p>`;
  },
+ scanner: () => `
+  <div class="cam"><video id="cam" playsinline muted autoplay></video><i></i></div>
+  <p>${t.aimCam}</p>
+  <div id="scanmsg" role="status"></div>
+  <p class="note">${t.camAlt}</p>
+  <button class="btn ghost" data-a="kaart">${t.cancel}</button>`,
  plek: () => {
   const p = byId(S.pick), r = S.pl[p.id], a = tx(p, 'a');
   const head = `${pic(p, 'lochead')}<span class="k">${esc(tx(p, 'p'))} · ${esc(tx(p, 'o'))}</span><h3>${esc(tx(p, 'n'))}</h3></div>`;
@@ -320,14 +346,58 @@ const views = {
    <div class="testmode">${t.testResult}</div>
    <div class="res">${P.map(p => { const a = S.pl[p.id]?.ans; return `<div><b>${esc(tx(p, 'n'))}</b><br>${esc(tx(p, 'q'))}<br>${a == null ? t.none : L[a] + '. ' + esc(tx(p, 'a')[a])}</div>`; }).join('')}</div>` + more;
   if (!S.result) return `<div class="spin" role="status" aria-label="${t.sending}"></div><p style="text-align:center">${t.sending}</p>${S.err ? `<p class="note" style="text-align:center">${t.offline}</p>` : ''}`;
-  const rows = S.result, good = rows.filter(x => x.choice != null && x.choice === x.correct).length, sec = rows[0]?.total_seconds ?? Math.round(totalSec());
   return `
-  <div class="scorecard"><span>${esc(S.team.name)} · ${S.team.size} ${t.people}</span><span class="score">${good}/${N}</span><span>${t.scoreLine(mmss(sec))}</span></div>
-  <div class="res">${P.map(p => { const x = rows.find(y => y.location_id === p.id) || {}; const a = x.choice;
-   const g = a == null ? `<span class="tag n">${t.none}</span>` : a === x.correct ? `<span class="tag g">${t.good}</span>` : `<span class="tag f">${t.bad}</span>`;
-   return `<div>${g}<b>${esc(tx(p, 'n'))}</b><br>${esc(tx(p, 'q'))}${x.correct != null ? `<br>${t.right} ${L[x.correct]}. ${esc(tx(p, 'a')[x.correct])}` : ''}</div>`; }).join('')}</div>` + more;
+  <div class="scorecard"><span>${esc(S.team.name)} · ${S.team.size} ${t.people}</span><span class="score">${S.result.score}/${N}</span><span>${t.scoreLine(mmss(S.result.sec ?? totalSec()))}</span></div>
+  <div class="howto">${ICO.check}<span>${t.secret}</span></div>` + more;
  }
 };
+
+// QR-scanner in de app: BarcodeDetector als de browser die heeft, anders jsQR (vendor/jsQR.js).
+let stream = null, scanTimer = null, detector, msgAt = 0;
+const loadJsQR = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/jsQR.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+async function getDetector() {
+ if (detector !== undefined) return detector;
+ detector = null;
+ try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) detector = new BarcodeDetector({formats:['qr_code']}); } catch(e) {}
+ if (!detector) await loadJsQR();
+ return detector;
+}
+const scanMsg = txt => { const m = $('scanmsg'); if (m) m.innerHTML = txt ? `<div class="err">${txt}</div>` : ''; };
+function handleCode(txt) {
+ const m = String(txt).match(/#plek-([a-z]+)/);
+ if (m && byId(m[1])) { stopCam(); try { navigator.vibrate && navigator.vibrate(80); } catch(e) {} scan(m[1]); return true; }
+ if (now() - msgAt > 2500) { msgAt = now(); scanMsg(t.notOurs); }
+ return false;
+}
+async function startCam() {
+ const v = $('cam'); if (!v) return;
+ if (stream) { v.srcObject = stream; v.play().catch(() => {}); return; }
+ try {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('geen camera');
+  const st = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}, audio:false});
+  if (S.screen !== 'scanner') { st.getTracks().forEach(x => x.stop()); return; }
+  stream = st;
+ } catch(e) { scanMsg(t.camDenied); return; }
+ const cv = $('cam'); cv.srcObject = stream; cv.play().catch(() => {});
+ let det; try { det = await getDetector(); } catch(e) { scanMsg(t.camDenied); return; }
+ const c = document.createElement('canvas'), ctx = c.getContext('2d', {willReadFrequently:true});
+ const tick = async () => {
+  if (!stream) return;
+  const vv = $('cam');
+  if (vv && vv.readyState >= 2 && vv.videoWidth) {
+   let txt = null;
+   try {
+    if (det) { const r = await det.detect(vv); if (r[0]) txt = r[0].rawValue; }
+    else { const w = Math.min(640, vv.videoWidth), h = Math.round(vv.videoHeight * w / vv.videoWidth); c.width = w; c.height = h; ctx.drawImage(vv, 0, 0, w, h); const r = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, {inversionAttempts:'dontInvert'}); if (r) txt = r.data; }
+   } catch(e) {}
+   if (txt && handleCode(txt)) return;
+  }
+  scanTimer = setTimeout(tick, 200);
+ };
+ tick();
+}
+function stopCam() { clearTimeout(scanTimer); if (stream) { stream.getTracks().forEach(x => x.stop()); stream = null; } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else if (S.screen === 'scanner') startCam(); });
 
 let starting = false;
 async function begin() {
@@ -356,6 +426,7 @@ function render() {
  if (keep) $('team').focus();
  window.scrollTo(0, 0);
  if (S.screen === 'uitslag') { if (S.queue.length) flush(); else if (LIVE && !S.result) loadResult(); }
+ if (S.screen === 'scanner') startCam(); else stopCam();
 }
 function setLang(l) {
  if (!I18N[l] || l === S.lang) return;
@@ -372,6 +443,7 @@ $('view').addEventListener('click', e => {
  else if (a === 'size') { S.draft = $('team').value; go('aanmelden', {size:+v}); }
  else if (a === 'begin') begin();
  else if (a === 'kaart') go('kaart', {notice:null});
+ else if (a === 'scanner') go('scanner');
  else if (a === 'open') go('plek', {pick:v, notice:null});
  else if (a === 'uitslag') go('uitslag');
  else if (a === 'kies') { const r = S.pl[S.pick]; if (r && !r.done) { r.ans = +v; save(); render(); } }

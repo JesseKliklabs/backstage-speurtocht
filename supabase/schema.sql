@@ -112,9 +112,12 @@ begin
   return v_done;
 end $$;
 
--- De uitslag, pas als het groepje alle locaties heeft gedaan.
-create or replace function public.get_result(p_team uuid)
-returns table (location_id text, choice smallint, correct smallint, total_seconds int)
+-- De uitslag: alleen score en tijd, pas als het groepje alle locaties heeft gedaan.
+-- Welke antwoorden goed waren, geeft de app bewust niet terug. Zo kunnen groepjes die klaar zijn
+-- de antwoorden niet doorgeven, en levert een nepgroepje geen antwoorden op.
+drop function if exists public.get_result(uuid);
+create or replace function public.get_score(p_team uuid)
+returns table (score int, done int, total_seconds int)
 language plpgsql security definer set search_path = public
 as $$
 #variable_conflict use_column
@@ -123,13 +126,11 @@ begin
     raise exception 'nog niet klaar';
   end if;
   return query
-    select k.location_id, a.choice, k.correct,
-           (select coalesce(sum(x.seconds), 0) from answers x where x.team_id = t.id)::int
-    from teams t
-    cross join answer_key k
-    left join answers a on a.team_id = t.id and a.location_id = k.location_id
-    where t.id = p_team
-    order by k.location_id;
+    select (select count(*) from answers a join answer_key k
+              on k.location_id = a.location_id and k.correct = a.choice
+            where a.team_id = p_team)::int,
+           (select count(*) from answers a where a.team_id = p_team)::int,
+           (select coalesce(sum(a.seconds), 0) from answers a where a.team_id = p_team)::int;
 end $$;
 
 -- Overzicht voor het crewscherm. Alleen voor ingelogde crewleden uit de tabel crew.
@@ -157,10 +158,10 @@ end $$;
 revoke execute on function public.start_team(text, text, int, text)        from public;
 revoke execute on function public.open_location(uuid, text)               from public;
 revoke execute on function public.submit_answer(uuid, text, int, boolean, int) from public;
-revoke execute on function public.get_result(uuid)                         from public;
+revoke execute on function public.get_score(uuid)                          from public;
 revoke execute on function public.crew_overview()                          from public, anon;
 grant  execute on function public.start_team(text, text, int, text)        to anon, authenticated;
 grant  execute on function public.open_location(uuid, text)               to anon, authenticated;
 grant  execute on function public.submit_answer(uuid, text, int, boolean, int) to anon, authenticated;
-grant  execute on function public.get_result(uuid)                         to anon, authenticated;
+grant  execute on function public.get_score(uuid)                          to anon, authenticated;
 grant  execute on function public.crew_overview()                          to authenticated;

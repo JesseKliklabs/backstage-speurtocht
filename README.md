@@ -17,7 +17,7 @@ Uitslag: hoogste score wint, bij gelijke score de kortste tijd bij de vragen.
 
 ## De goede antwoorden staan niet in deze code
 
-Deze repository is openbaar. De vragen en antwoordmogelijkheden staan in `data.js`, maar welk antwoord goed is, staat alleen in de database (tabel `answer_key`). Een groepje krijgt de goede antwoorden pas te zien als het alle locaties heeft gedaan. Zet de goede antwoorden dus nooit in deze repository.
+Deze repository is openbaar. De vragen en antwoordmogelijkheden staan in `data.js`, maar welk antwoord goed is, staat alleen in de database (tabel `answer_key`). De uitslag in de app toont alleen de score en de tijd, niet welke antwoorden goed waren. Zo kunnen groepjes die klaar zijn niets doorvertellen en levert een nepgroepje geen antwoorden op. De crew maakt de goede antwoorden bekend bij de afsluiting. Zet de goede antwoorden dus nooit in deze repository.
 
 ## Database koppelen (Supabase, eenmalig)
 
@@ -29,6 +29,10 @@ Deze repository is openbaar. De vragen en antwoordmogelijkheden staan in `data.j
 6. Vul in `config.js` de **Project URL** en de **publishable key** (of anon public key) in. Die key mag openbaar zijn. De secret key of service_role key hoort hier nooit.
 
 Zonder gegevens in `config.js` draait de app in testmodus: alles werkt, maar er wordt niets opgeslagen en er is geen score.
+
+## QR-codes scannen
+
+Groepjes scannen de locatiecodes met de knop **QR-code scannen** in de app zelf. Zo blijven ze in dezelfde browser en raken ze hun voortgang niet kwijt. De eerste keer vraagt de telefoon toestemming voor de camera. Lukt dat niet, dan werkt de camera-app van de telefoon ook. De QR-lezer `vendor/jsQR.js` (jsQR 1.4.0, Apache-2.0) staat in deze repository, zodat de app niet van een andere website afhangt.
 
 ## Handig
 
