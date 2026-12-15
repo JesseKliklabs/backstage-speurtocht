@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QR-codes printen · Backstage speurtocht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4eef5;color:#1c001f;font:15px/1.45 Inter,Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+h1,h2{font-family:Unbounded,"Arial Black",sans-serif;text-transform:uppercase;line-height:1.1;margin:0 0 8px}
+h1{font-size:28px}h2{font-size:20px;margin-top:28px}
+.ctl{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:#3a003e;color:#fff;border-radius:16px;padding:14px 16px;margin:14px 0}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ctl input,.ctl button{font:inherit;min-height:44px;border-radius:10px;border:0;padding:8px 12px}
+.ctl input{width:110px}
+.ctl button{background:#97e0bf;color:#1c001f;font-weight:800;cursor:pointer}
+.ctl span{font-size:13px;color:#e6d6e8;flex-basis:100%}
+.grid{display:grid;gap:14px;margin-top:12px}
+.loc{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:#fff;border:2px solid #3a003e;border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;break-inside:avoid}
+.card.g{background:#3a003e;color:#fff}
+.code img,.code canvas{display:block;max-width:100%;height:auto}
+.card.g .code{background:#fff;padding:8px;border-radius:8px}
+.card b{font-family:Unbounded,"Arial Black",sans-serif;text-transform:uppercase;font-size:16px;line-height:1.2}
+.card small{font-size:13px;opacity:.8}
+.tip{font-size:13px;font-weight:600;background:#97e0bf;color:#1c001f;border-radius:999px;padding:3px 10px}
+@media(max-width:700px){.loc{grid-template-columns:1fr}.grp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:#fff}.ctl,.noprint{display:none}.wrap{padding:0}h2{break-before:page}h2:first-of-type{break-before:auto}.loc .card{min-height:46vh;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>QR-codes printen</h1>
+ <p class="noprint">Eén code per locatie (bijvoorbeeld op A5 bij de deur of het raam) en één startcode per groepje. De codes openen de live app op <b id="base"></b>.</p>
+ <div class="ctl">
+  <label for="n">Aantal groepjes<input id="n" type="number" min="1" max="99" value="20"></label>
+  <button id="print" type="button">Printen</button>
+  <span>Tip: test elke code vooraf met je telefoon. Een startcode mag maar door één groepje worden gebruikt.</span>
+ </div>
+ <h2>Locaties</h2>
+ <div class="grid loc" id="locs"></div>
+ <h2>Startcodes groepjes</h2>
+ <div class="grid grp" id="grps"></div>
+</div>
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base = new URL('./', location.href).href;
+$('base').textContent = base;
+const qr = (el, text, size, dark) => { if (window.QRCode) new QRCode(el, {text, width:size, height:size, colorDark:dark || '#1c001f', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M}); else el.textContent = text; };
+$('locs').innerHTML = BT_DATA.locations.map((p, i) => `<div class="card"><span class="tip">Scan · Scan</span><div class="code" id="l${i}"></div><b>${esc(p.nl.n.replace(/­/g, ''))}</b><small>${esc(p.en.n)} · ${esc(p.nl.p)}</small></div>`).join('');
+BT_DATA.locations.forEach((p, i) => qr($('l' + i), base + '#plek-' + p.id, 220));
+function groups() {
+ const n = Math.max(1, Math.min(99, +$('n').value || 1));
+ $('grps').innerHTML = Array.from({length:n}, (_, i) => { const c = String(i + 1).padStart(2, '0'); return `<div class="card g"><div class="code" id="g${i}"></div><b>Groepje ${c}</b><small>Scan om te starten · Scan to start</small></div>`; }).join('');
+ for (let i = 0; i < n; i++) qr($('g' + i), base + '#groep-' + String(i + 1).padStart(2, '0'), 130);
+}
+$('n').addEventListener('change', groups);
+$('print').addEventListener('click', () => window.print());
+groups();
+}
+</script>
+</body>
+</html>

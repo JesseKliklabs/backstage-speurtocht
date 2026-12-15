@@ -2,80 +2,54 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Webapp backstage speurtocht</title>
-<meta name="claude:search" content="Klikbaar prototype van een mobiele webapp voor een backstage speurtocht met escape-room-elementen. Een groepje logt in met een QR-code, scant per locatie een code waarmee een timer start, beantwoordt een meerkeuzevraag en vinkt de plek af op een plattegrond; aan het eind volgt de uitslag. Aubergine en mintgroen met brede kapitale koppen en foto's van de locaties, een telefoon in het midden, een presentatiemodus, daaronder de vragen per locatie en printbare QR-codes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e0a21">
+<title>Backstage speurtocht · 180 Days of CrossWise</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---red:light-dark(#3a003e,#2a002d);--red2:light-dark(#2a002d,#1d0020);--mint:light-dark(#97e0bf,#1f3a2e);--green:light-dark(#3a003e,#97e0bf);--hot:#ff8f6b;
---bg:light-dark(#ffffff,#140716);--panel:light-dark(#ffffff,#211024);--ink:light-dark(#1c001f,#f3ecf4);--mute:light-dark(#4f4352,#b9a6bc);
---line:light-dark(#d9ccdb,#452549);--tape:#97e0bf;--ok:#1f8a5b;--bad:#c8372d;
---s0:#1e0a21;--s1:#2b1330d9;--s2:#36193be6;--s3:#4d2c52;--sm:#c7b2ca;--sw:#f7f1f8;--sd:#1c001f;
+:root{color-scheme:dark;
+--s1:#2b1330d9;--s2:#36193be6;--s3:#4d2c52;--sm:#c7b2ca;--sw:#f7f1f8;--sd:#1c001f;--tape:#97e0bf;--hot:#ff8f6b;--ok:#1f8a5b;--bad:#c8372d;
 --disp:Unbounded,"Arial Black",sans-serif;
 --stars1:radial-gradient(2px 2px at 23px 41px,#fff,#0000),radial-gradient(1.5px 1.5px at 87px 12px,#ffffffcc,#0000),radial-gradient(2.5px 2.5px at 140px 90px,#97e0bf,#0000),radial-gradient(1.5px 1.5px at 61px 150px,#ffffff99,#0000),radial-gradient(2px 2px at 176px 171px,#ffffffbb,#0000),radial-gradient(1.5px 1.5px at 112px 188px,#fff,#0000),radial-gradient(1.5px 1.5px at 190px 60px,#e2b8e888,#0000),radial-gradient(1.5px 1.5px at 8px 112px,#ffffffaa,#0000);
 --stars2:radial-gradient(2.5px 2.5px at 40px 210px,#fff,#0000),radial-gradient(1.5px 1.5px at 150px 30px,#ffffffcc,#0000),radial-gradient(2px 2px at 255px 140px,#97e0bfcc,#0000),radial-gradient(1.5px 1.5px at 210px 270px,#ffffffaa,#0000),radial-gradient(2px 2px at 95px 120px,#e2b8e8,#0000);}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--disp);line-height:1.08;margin:0;font-weight:800;text-transform:uppercase;hyphens:auto}
-h2{font-size:clamp(24px,3.4vw,36px);margin-bottom:10px;color:var(--green)}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(90% 40% at 100% 0%,#5a1d6b80,#0000 65%),radial-gradient(80% 35% at 0% 100%,#97e0bf26,#0000 70%),linear-gradient(180deg,#1e0a21,#12051a);background-attachment:fixed;color:var(--sw);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+.sky,.sky::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+.sky{background-image:var(--stars1);background-size:200px 200px;opacity:.75}
+.sky::after{position:absolute;background-image:var(--stars2);background-size:290px 310px;animation:twinkle 7s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.3}to{opacity:1}}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column}
+h3{font-family:var(--disp);line-height:1.08;margin:0;font-weight:800;text-transform:uppercase;hyphens:auto;font-size:20px}
 p{margin:0 0 10px}
-button,select,input{font:inherit;font-size:16px}
+button,input{font:inherit;font-size:16px}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--tape);outline-offset:2px}
-.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.lede{color:var(--mute);max-width:68ch}
-
-/* top */
-.top{background:radial-gradient(60% 55% at 92% 0%,#6a2a7a66,#0000 70%),radial-gradient(45% 50% at 0% 100%,#97e0bf1f,#0000 70%),var(--red);color:#fff;padding-bottom:0;position:relative;isolation:isolate}
-.top::before,.top::after,.sky,.sky::after{content:"";position:absolute;inset:0;pointer-events:none}
-.top::before,.sky{background-image:var(--stars1);background-size:200px 200px;opacity:.75;z-index:-1}
-.top::after,.sky::after{background-image:var(--stars2);background-size:290px 310px;z-index:-1;animation:twinkle 7s ease-in-out infinite alternate}
-@keyframes twinkle{from{opacity:.3}to{opacity:1}}
-.top h1{font-size:clamp(28px,4.6vw,48px)}
-.top .lede{color:#e6d6e8;margin-top:8px}
-.tape{display:inline-block;background:var(--tape);color:var(--sd);font:600 14px/1 Inter,sans-serif;padding:8px 12px;border-radius:999px;margin-bottom:16px}
-.stage{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:28px}
-@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
-
-/* phone */
-.phone{background:#0c050d;border-radius:46px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),inset 0 0 0 2px #3d2a40;max-width:400px;width:100%;margin:0 auto -60px;position:relative}
-.phone::before{content:"";position:absolute;top:22px;left:50%;width:96px;height:24px;margin-left:-48px;background:#0c050d;border-radius:14px;z-index:6}
-.screen{background:radial-gradient(130% 55% at 100% 0%,#5a1d6b80,#0000 65%),radial-gradient(100% 45% at 0% 100%,#97e0bf26,#0000 70%),linear-gradient(180deg,#1e0a21,#12051a);color:var(--sw);border-radius:36px;height:min(760px,calc(100svh - 40px));min-height:620px;overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate}
-.sky{z-index:0}.sky::after{z-index:0}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:40px 22px 8px;font-size:13px;color:var(--sm);min-height:46px;position:relative;z-index:1}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(14px,env(safe-area-inset-top)) 16px 8px;font-size:13px;color:var(--sm);min-height:46px;position:sticky;top:0;z-index:3;background:linear-gradient(180deg,#1e0a21f2 60%,#1e0a2100)}
 .bar b{color:var(--sw);font-weight:600}
 .barR{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .lang{display:inline-flex;border:1.5px solid var(--s3);border-radius:999px;overflow:hidden;background:#12051a99}
-.lang button{border:0;background:transparent;color:var(--sm);font-size:12px;font-weight:800;padding:3px 9px;min-height:28px}
+.lang button{border:0;background:transparent;color:var(--sm);font-size:12px;font-weight:800;padding:3px 10px;min-height:30px}
 .lang button[aria-pressed=true]{background:var(--tape);color:var(--sd)}
-.view{flex:1;overflow-y:auto;padding:6px 16px 22px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none;position:relative;z-index:1}
-.view::-webkit-scrollbar{display:none}
-@media(max-width:520px){.phone{padding:0;border-radius:18px;box-shadow:0 20px 40px -20px rgba(0,0,0,.6)}.phone::before{display:none}.bar{padding-top:14px}.screen{border-radius:18px;height:auto;min-height:640px}}
-.view h3{font-size:20px}
+.view{flex:1;padding:6px 16px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 .k{font-size:13px;color:var(--sm)}
-.btn{min-height:50px;border-radius:14px;border:0;padding:12px 16px;font-weight:800;background:var(--tape);color:var(--sd);width:100%;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 0 26px -8px #97e0bfaa;text-decoration:none;text-align:center}
+.btn{min-height:52px;border-radius:14px;border:0;padding:12px 16px;font-weight:800;background:var(--tape);color:var(--sd);width:100%;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 0 26px -8px #97e0bfaa;text-decoration:none;text-align:center}
 .btn svg{width:22px;height:22px;flex:none}
 .btn.ghost{background:#12051a66;color:var(--sw);border:1.5px solid var(--s3);box-shadow:none}
-.chipset.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.more{border:1.5px solid var(--s3);border-radius:16px;padding:14px;background:var(--s1);display:flex;flex-direction:column;gap:6px}
-.more p{font-size:14px;color:var(--sm);margin:0 0 6px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .chipset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chipset.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .chip{min-height:48px;border-radius:12px;border:1.5px solid var(--s3);background:var(--s1);color:var(--sw);font-weight:700}
 .chip[aria-pressed=true]{background:var(--tape);color:var(--sd);border-color:var(--tape)}
 .field{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--s3);background:var(--s1);color:var(--sw);padding:10px 14px}
 .note{font-size:13px;color:#ab95ae}
-
-/* pictures */
+.err{background:#c8372d33;border:1.5px solid var(--bad);border-radius:12px;padding:10px 12px;font-size:14px}
+.testmode{background:#ff8f6b22;border:1.5px dashed var(--hot);border-radius:12px;padding:8px 12px;font-size:13px}
 .pic{background:center/cover no-repeat var(--s2);border-radius:16px;position:relative;overflow:hidden}
 .pic.game{background:radial-gradient(circle at 30% 0%,#97e0bf66,#0000 55%),radial-gradient(circle at 80% 0%,#c45bd666,#0000 55%),linear-gradient(160deg,#4a0a4f,#2a002d);display:grid;place-items:center}
 .pic.game svg{width:46%;max-width:120px;height:auto}
-.hero{height:300px;display:flex;align-items:flex-end;padding:18px}
+.hero{height:280px;display:flex;align-items:flex-end;padding:18px}
 .hero::after,.lochead::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1a082000 30%,#1a0820f0 100%)}
 .hero>*,.lochead>*{position:relative;z-index:1}
 .logo{font-family:var(--disp);font-size:30px;line-height:1.1;font-weight:800;text-transform:uppercase}
@@ -83,8 +57,6 @@ button{cursor:pointer}
 .lochead{height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px;flex:none}
 .lochead .k{color:#e6d6e8}
 .lochead h3{font-size:clamp(17px,5vw,20px)}
-
-/* home */
 .hud{background:var(--tape);color:var(--sd);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
 .hud .big{font-family:var(--disp);font-size:44px;font-weight:800;line-height:1;grid-row:span 2}
 .hud .prog{height:8px;background:#3a003e33;border-radius:8px;overflow:hidden}
@@ -101,23 +73,13 @@ button{cursor:pointer}
 .spot .nm{padding:0 2px 2px;font-weight:600}
 .spot .badge{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:#1e0a21cc;color:var(--sw);z-index:2}
 .spot.done{opacity:.75}
-.spot.done .badge{background:var(--tape);color:var(--sd)}
+.spot.done .badge,.spot.live .badge{background:var(--tape);color:var(--sd)}
 .spot.live{border-color:var(--tape)}
-.spot.live .badge{background:var(--tape);color:var(--sd);animation:pulse 1.2s infinite}
+.spot.live .badge{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #97e0bf55}}
 .banner{background:var(--s2);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;border:1.5px solid var(--tape)}
-
-/* scan */
-.finder{aspect-ratio:1;border-radius:20px;background:center/cover var(--s1);position:relative;overflow:hidden}
-.finder::before{content:"";position:absolute;inset:0;background:#12060fb0}
-.finder i{position:absolute;inset:20%;border:4px solid var(--tape);border-radius:14px;clip-path:polygon(0 0,28% 0,28% 6%,6% 6%,6% 28%,0 28%,0 72%,6% 72%,6% 94%,28% 94%,28% 100%,72% 100%,72% 94%,94% 94%,94% 72%,100% 72%,100% 28%,94% 28%,94% 6%,72% 6%,72% 0,100% 0,100% 100%,0 100%)}
-.finder::after{content:"";position:absolute;left:24%;right:24%;height:2px;background:var(--tape);box-shadow:0 0 12px var(--tape);top:50%;animation:scanl 2s ease-in-out infinite alternate}
-@keyframes scanl{from{top:25%}to{top:75%}}
-.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pick button{text-align:left;min-height:48px;border-radius:12px;border:1.5px solid var(--s3);background:var(--s1);color:var(--sw);padding:8px 10px;font-size:14px;line-height:1.25}
-.pick button:disabled{opacity:.4}
-
-/* location */
+.howto{display:flex;gap:12px;align-items:center;background:var(--s2);border:1.5px solid var(--tape);border-radius:16px;padding:14px}
+.howto svg{flex:none;width:40px;height:40px;color:var(--tape)}
 .tim{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}
 .ring{position:relative;width:104px;height:104px}
 .ring svg{width:104px;height:104px;transform:rotate(-90deg)}
@@ -133,307 +95,218 @@ button{cursor:pointer}
 .opt[aria-pressed=true]{border-color:var(--tape);background:var(--s2)}.opt[aria-pressed=true] b{background:var(--tape);color:var(--sd)}
 .locked{border-radius:16px;padding:16px;background:var(--s2);display:flex;gap:12px;align-items:flex-start}
 .locked svg{flex:none;width:36px;height:36px}
-
-/* result */
 .scorecard{background:var(--tape);color:var(--sd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:2px}
 .score{font-family:var(--disp);font-size:64px;line-height:1;font-weight:800}
 .res{display:flex;flex-direction:column;gap:8px}
 .res div{background:var(--s1);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
 .tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:6px}
 .tag.g{background:var(--ok);color:#fff}.tag.f{background:var(--bad);color:#fff}.tag.n{background:var(--s3);color:#fff}
-.flash{position:absolute;inset:0;background:var(--hot);opacity:0;pointer-events:none;z-index:5}
+.more{border:1.5px solid var(--s3);border-radius:16px;padding:14px;background:var(--s1);display:flex;flex-direction:column;gap:6px}
+.more p{font-size:14px;color:var(--sm);margin:0 0 6px}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--s3);border-top-color:var(--tape);animation:sp 1s linear infinite;margin:20px auto}
+@keyframes sp{to{transform:rotate(1turn)}}
+.flash{position:fixed;inset:0;background:var(--hot);opacity:0;pointer-events:none;z-index:9}
 .flash.on{animation:fl 1s}
 @keyframes fl{0%,40%{opacity:.6}100%{opacity:0}}
-
-/* side panel */
-.side{display:flex;flex-direction:column;gap:18px;color:#fff;padding-bottom:40px}
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid #ffffff2e}
-.steps li:first-child{border-top:0}
-.steps i{font-style:normal;font-family:var(--disp);font-weight:800;font-size:22px;line-height:1;color:var(--tape)}
-.steps b{display:block}
-.steps span{color:#e6d6e8;font-size:15px}
-.ctl{background:var(--red2);border-radius:18px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
-.ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#e6d6e8}
-.ctl select,.ctl button,.ctl a{font-size:16px;min-height:44px;border-radius:10px;border:0;padding:8px 10px;background:#fff;color:var(--sd)}
-.ctl button,.ctl a{font-weight:800;background:var(--tape);text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
-.ctl h3{grid-column:1/-1;font-size:18px}
-.ctl .hint{grid-column:1/-1;font-size:14px;color:#e6d6e8;margin:0}
-
-/* presentation mode */
-.pres .top{min-height:100svh;padding-block:24px}
-.pres .top .tape,.pres .top h1,.pres .top .lede,.pres .steps,.pres section,.pres footer,.pres .only-page{display:none}
-.pres .stage{margin-top:0;grid-template-columns:minmax(0,400px) minmax(0,300px);justify-content:center;align-items:center}
-.pres .phone{margin-bottom:0}
-.pres .side{padding-bottom:0}
-.only-pres{display:none}.pres .only-pres{display:flex}
-@media(max-width:820px){.pres .stage{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.pres .top{padding:0 0 24px}.pres .phone{border-radius:0;box-shadow:none}.pres .screen{border-radius:0;min-height:100svh}.pres .side{padding-inline:16px}}
-
-/* lower */
-.after{padding-top:clamp(90px,10vw,120px)}
-.grid6{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.card .pic{height:150px;border-radius:0}
-.card .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
-.card h3{font-size:18px}
-.card .meta{color:var(--mute);font-size:14px}
-.card ol{margin:4px 0 0;padding-left:22px}
-.card li.c{font-weight:800}
-.card li.c::after{content:"  goed";color:var(--ok);font-size:13px}
-.st{font-size:13px;font-weight:800;align-self:flex-start;border-radius:6px;padding:2px 8px;background:var(--tape);color:var(--sd)}
-.st.vast{background:var(--ok);color:#fff}
-.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:20px}
-.qr{background:#fff;color:var(--sd);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-.qr.start{background:#3a003e;color:#fff}.qr.start small{color:#e6d6e8}
-.qr .code{width:144px;height:144px;background:#fff;padding:8px;border-radius:8px}
-.qr .code img,.qr .code canvas{width:128px!important;height:128px!important}
-.qr b{font-family:var(--disp);font-size:14px;line-height:1.25;text-transform:uppercase}
-.qr small{font-size:13px;color:#5f5557}
-.tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 32px;margin-top:20px}
-.tech div{border-top:3px solid var(--ink);padding-top:10px}
-.tech b{display:block;margin-bottom:4px}
-.tech p{color:var(--mute);font-size:15px}
-footer{font-size:14px;background:var(--mint);color:var(--ink)}
-#qr{background:var(--mint)}#qr .lede{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
-<header class="band top">
- <div class="wrap">
-  <div class="tape">Prototype · 180 Days of CrossWise · do 21 januari 2027, 15.00–18.00 uur</div>
-  <h1>Webapp backstage speurtocht</h1>
-  <p class="lede">Zo werkt de app voor de groepjes in De Oosterpoort. Klik door de telefoon heen zoals een groepje dat zou doen: inloggen met de groeps-QR, een locatie scannen, de vraag beantwoorden en afvinken op de plattegrond. Geen download nodig, de app draait in de browser van de telefoon.</p>
-
-  <div class="stage">
-   <div class="phone"><div class="screen" id="screen">
-    <div class="sky" aria-hidden="true"></div>
-    <div class="flash" id="flash"></div>
-    <div class="bar"><span id="barL">Backstage speurtocht</span><span class="barR"><span id="barR"></span><span class="lang" id="lang" role="group" aria-label="Taal / Language"><button type="button" data-l="nl" lang="nl">NL</button><button type="button" data-l="en" lang="en">EN</button></span></span></div>
-    <div class="view" id="view"></div>
-   </div></div>
-
-   <div class="side">
-    <ol class="steps">
-     <li><i>1</i><div><b>Groeps-QR bij de ingang</b><span>Na de uitleg krijgt elk groepje (2 tot 4 personen) een eigen QR-code. Scannen opent de webapp en logt de groep in, zonder wachtwoord. De groep kiest Nederlands of Engels.</span></div></li>
-     <li><i>2</i><div><b>Zelf de route kiezen</b><span>De plattegrond in de app toont de zes locaties. Groepjes bepalen zelf de volgorde.</span></div></li>
-     <li><i>3</i><div><b>Locatie-QR start de tijd</b><span>Bij elke locatie hangt een QR-code. Scannen start de timer en toont de opdracht en de vraag.</span></div></li>
-     <li><i>4</i><div><b>Eén vraag, drie antwoorden</b><span>Het groepje zet één antwoord vast. Of het goed is, zie je nog niet. Als de tijd op is, gaat er een belletje en wordt de plek afgevinkt.</span></div></li>
-     <li><i>5</i><div><b>Uitslag aan het eind</b><span>Na zes locaties ziet de groep de score, de goede antwoorden en de totale tijd.</span></div></li>
-    </ol>
-    <div class="ctl">
-     <h3>Demo-bediening</h3>
-     <label for="limit">Tijd per locatie
-      <select id="limit"><option value="180">3 minuten</option><option value="240">4 minuten</option><option value="300">5 minuten</option></select></label>
-     <label for="speed">Tempo van de klok
-      <select id="speed"><option value="1">Normaal</option><option value="10">10 keer zo snel</option></select></label>
-     <label for="reset">Opnieuw beginnen
-      <button id="reset" type="button">Demo resetten</button></label>
-     <label for="pres" class="only-page">Laten zien
-      <a id="pres" href="#presentatie">Presentatiemodus</a></label>
-     <label for="page" class="only-pres">Terug
-      <a id="page" href="#pagina">Hele pagina</a></label>
-     <p class="hint only-pres">Tip: zet de klok op 10 keer zo snel om het belletje te laten horen.</p>
-    </div>
-   </div>
-  </div>
- </div>
-</header>
-
-<section class="band after" id="vragen">
- <div class="wrap">
-  <h2>De zes locaties en hun vragen</h2>
-  <p class="lede">Elke vraag heeft drie antwoordmogelijkheden en is alleen te beantwoorden als je goed naar het project kijkt. Alleen de vraag van Veiligheid en Sensoring staat vast. De andere vragen zijn voorbeelden, die we samen met de projectgroepen invullen.</p>
-  <div class="grid6" id="cards"></div>
- </div>
-</section>
-
-<section class="band" id="qr">
- <div class="wrap">
-  <h2>QR-codes om te printen</h2>
-  <p class="lede">Eén startcode per groepje en één code per locatie, bijvoorbeeld op A5 bij de deur of het raam. Met de camera van de telefoon openen deze codes nu dit prototype. Op de dag verwijzen ze naar de echte webapp, en elk groepje krijgt een eigen startcode.</p>
-  <div class="qrs" id="qrs"></div>
- </div>
-</section>
-
-<section class="band" id="techniek">
- <div class="wrap">
-  <h2>Wat de app op de dag nodig heeft</h2>
-  <div class="tech">
-   <div><b>Eén telefoon per groepje</b><p>Eén persoon scant en tikt de antwoorden in. De anderen kijken mee en speuren.</p></div>
-   <div><b>Bereik backstage</b><p>Na het openen werkt de app zonder internet, maar de 360°-video in de gang heeft wifi of 4G nodig. Bereik in de kleedkamers en de kleine zaal vooraf testen.</p></div>
-   <div><b>Nederlands en Engels</b><p>Op het startscherm kiest de groep de taal. Wisselen kan altijd via NL / EN bovenin. De vragen per project vertalen we mee zodra ze vaststaan.</p></div>
-   <div><b>Belletje</b><p>De telefoon geeft een signaal als de tijd op is. Daarnaast een echt belletje op de route, voor groepjes met het geluid uit.</p></div>
-   <div><b>Crew-overzicht</b><p>Voor de live versie: één scherm voor ons met de voortgang en scores van alle groepjes, handig voor de afsluiting en een eventuele prijs.</p></div>
-   <div><b>Hosting</b><p>Een simpele website met een kleine database voor de scores. Klaar en getest in week 1 en 2 van januari, volgens de planning.</p></div>
-   <div><b>Plattegrond</b><p>De plattegrond in de app is nu schematisch. Zodra de plekken vaststaan, komt hier de echte plattegrond van De Oosterpoort.</p></div>
-  </div>
- </div>
-</section>
-
-<footer class="band"><div class="wrap">Prototype van projectgroep 3, minor Eventmanagement (Hanze), voor CrossWise / SPOT. Foto's uit ons projectplan. Demo-voortgang wordt alleen in deze browser bewaard.</div></footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<div class="sky" aria-hidden="true"></div>
+<div class="flash" id="flash"></div>
+<div class="app" id="app">
+ <div class="bar"><span id="barL"></span><span class="barR"><span id="barR"></span><span class="lang" id="lang" role="group" aria-label="Taal / Language"><button type="button" data-l="nl" lang="nl">NL</button><button type="button" data-l="en" lang="en">EN</button></span></span></div>
+ <main class="view" id="view"></main>
+</div>
+<script src="config.js"></script>
+<script src="data.js"></script>
 <script>
 {
-const BASE = 'https://claude.ai/artifact/JPSbSjrtuTYCrCmDqMGMgJ';
-const P = [
- {id:'keuken',n:'Keuken',w:'door het raam',z:'Grote Zaal',img:'keuken',p:'Koks in de praktijk',o:'Noorderpoort, koksopleiding',
-  t:'Kijk door het raam: tussen de pannen en ingrediënten hangen letters, sommige in spiegelbeeld. Op het scherm vertelt een keukenstudent over het werk.',
-  q:'Welk woord uit het koksvak vormen de letters?',a:['Brigade','Bouillon','Brunoise'],c:0,ex:1,
-  en:{n:'Kitchen',w:'through the window',p:'Chefs in practice',o:'Noorderpoort, chef training',t:'Look through the window: letters hang between the pans and ingredients, some of them mirrored. On the screen, a kitchen student talks about the work.',q:'Which word from the chef\u2019s trade do the letters spell?',a:['Brigade','Bouillon','Brunoise']}},
- {id:'foyer',n:'Foyer Grote Zaal',w:'kant hoofdentree',z:'Grote Zaal',img:'',p:'Playful Music, groep 6',o:'Hanze CMGT en Noorderpoort Muzikant',
-  t:'Speel de game. Wat je in de game doet, zie je boven je hoofd gebeuren in de theaterlampen.',
-  q:'Welke kleur krijgen de lampen als je de ronde wint?',a:['Rood','Blauw','Groen'],c:1,ex:1,
-  en:{n:'Grote Zaal foyer',w:'main entrance side',p:'Playful Music, group 6',o:'Hanze CMGT and Noorderpoort Musician',t:'Play the game. What you do in the game, you see happen above your head in the theatre lights.',q:'What colour do the lights turn when you win the round?',a:['Red','Blue','Green']}},
- {id:'tuinfoyer',n:'Tuinfoyer',w:'plek nog overleggen',z:'Tuinfoyer',img:'',p:'Playful Music, groep 13',o:'Hanze CMGT en Noorderpoort Muzikant',
-  t:'Speel de game. Het antwoord weet je alleen als je echt gespeeld hebt.',
-  q:'Welk instrument hoor je als je een level haalt?',a:['Viool','Hoorn','Pauken'],c:2,ex:1,
-  en:{n:'Tuinfoyer',w:'location to be confirmed',p:'Playful Music, group 13',o:'Hanze CMGT and Noorderpoort Musician',t:'Play the game. You only know the answer if you have really played.',q:'Which instrument do you hear when you complete a level?',a:['Violin','Horn','Timpani']}},
- {id:'sensor',n:'Backstage kleine zaal',w:'',z:'Kleine Zaal',img:'kleinezaal',p:'Veiligheid en Sensoring',o:'Alfa-college, ICT',
-  t:'Bekijk het prototype en de demovideo: zo werkt de sensor tijdens een voorstelling met theaterrook in de Grote Zaal.',
-  q:'Wat meet de sensor om theaterrook en brand uit elkaar te houden?',a:['Geluid','Temperatuur en rook','Licht'],c:1,ex:0,
-  en:{n:'Backstage Kleine Zaal',p:'Safety and Sensing',o:'Alfa-college, ICT',t:'Look at the prototype and the demo video: this is how the sensor works during a show with stage smoke in the Grote Zaal.',q:'What does the sensor measure to tell stage smoke and fire apart?',a:['Sound','Temperature and smoke','Light']}},
- {id:'kleedkamer',n:'Artiesten\u00ADkleedkamers',w:'',z:'Kleedkamers',img:'kleedkamer',p:'Eventbeveiliging in de praktijk',o:'Alfa-college, Uniformberoepen',
-  t:'Jullie zijn even beveiliger. Lees de regels voor kaartcontrole aan de muur en bekijk de drie toegangskaarten op tafel.',
-  q:'Welke toegangskaart is vals?',a:['Kaart 1','Kaart 2','Kaart 3'],c:2,ex:1,
-  en:{n:'Artists\u2019 dressing rooms',p:'Event security in practice',o:'Alfa-college, Uniformed services',t:'You are security staff for a moment. Read the ticket check rules on the wall and look at the three access passes on the table.',q:'Which access pass is fake?',a:['Pass 1','Pass 2','Pass 3']}},
- {id:'gang',n:'Gang bij de kleedkamers',w:'voorstel',z:'Kleedkamers',img:'gang',p:'360° Film Tutorial',o:'NHL Stenden, Creative Business',
-  t:'Na het scannen start een 360°-video van De Oosterpoort. Draai met je telefoon om rond te kijken.',
-  q:'Wat stond er achter je?',a:['Een vleugel','Een flightcase','Een kledingrek'],c:1,ex:1,
-  en:{n:'Corridor by the dressing rooms',w:'proposal',p:'360\u00b0 Film Tutorial',o:'NHL Stenden, Creative Business',t:'After scanning, a 360\u00b0 video of De Oosterpoort starts. Turn your phone to look around.',q:'What was behind you?',a:['A grand piano','A flight case','A clothes rack']}}
-];
-const ZONES = [['Grote Zaal',1],['Tuinfoyer',0],['Kleine Zaal',0],['Kleedkamers',1]];
-const L = 'ABC';
-const KEY = 'bt-speurtocht-v1';
-const R = 44, CIRC = 2 * Math.PI * R;
+const CFG = window.BT_CONFIG || {}, D = window.BT_DATA;
+const LIVE = !!(CFG.supabaseUrl && CFG.supabaseKey);
+const LIMIT = +CFG.limitSeconds || 240;
+const P = D.locations, N = P.length;
+const ABOUT = 'https://www.spotgroningen.nl/events/crosswise/over-crosswise';
+const KEY = 'bt-live-v1', L = 'ABC', R = 44, CIRC = 2 * Math.PI * R;
 const GAME = '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 0l10 34M60 0v34M90 0L80 34" stroke="#97e0bf" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M22 44h76c10 0 16 8 18 18l2 12c1 8-8 14-15 8l-9-8H26l-9 8c-7 6-16 0-15-8l2-12c2-10 8-18 18-18z" fill="#f7f1f8"/><path d="M30 56v14M23 63h14" stroke="#3a003e" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="59" r="5" fill="#3a003e"/><circle cx="95" cy="68" r="5" fill="#97e0bf"/></svg>';
 const ICO = {
  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>',
  check:'<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#97e0bf"/><path d="M10 18.5l5 5 11-11" fill="none" stroke="#1c001f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  bell:'<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#ff8f6b"/><path d="M12 23h12l-1.5-2.5V16a4.5 4.5 0 0 0-9 0v4.5zM16 25.5a2 2 0 0 0 4 0" fill="none" stroke="#1c001f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
+const I18N = {
+ nl: {app:'Backstage speurtocht', logo:['Backstage','speurtocht'], event:'180 Days of CrossWise · De Oosterpoort',
+  intro:'Kijk achter de schermen, los per plek een opdracht op en ontdek wat studenten van CrossWise maken.',
+  langQ:'Taal · Language', go:'Aan de slag', code:c => `Groepscode ${c}`,
+  test:'Testmodus: deze app is nog niet gekoppeld aan de database. Antwoorden worden niet opgeslagen en er is geen score.',
+  teamQ:'Hoe heet jullie groepje?', sizeQ:'Met hoeveel zijn jullie?', defTeam:'',
+  rules:m => `Jullie lopen zes locaties langs, in een volgorde die jullie zelf kiezen. De tijd loopt alleen bij een locatie: vanaf het scannen van de QR-code tot jullie het antwoord vastzetten, met maximaal ${m} minuten per vraag. Lopen tussen de locaties telt niet mee, dus doe rustig aan in het gebouw.`,
+  begin:'Start de speurtocht', busyStart:'Even geduld…', netErr:'Dat lukte niet. Check of je internet hebt en probeer het opnieuw.', nameErr:'Vul eerst een groepsnaam in.',
+  pendingNote:n => `Na het aanmelden opent ${n} vanzelf.`,
+  allDone:'Alles afgevinkt', ticked:'locaties afgevinkt', busy:'Bezig:', back:'Terug naar de vraag', seeResult:'Bekijk jullie uitslag',
+  howto:'Scan bij een locatie de QR-code met de camera van je telefoon. De tijd voor die vraag start direct.',
+  mapNote:'Schematische plattegrond. Kies zelf welke plek je als volgende doet. Lopen telt niet mee voor jullie tijd.',
+  finishFirst:n => `Maak eerst ${n} af. Daarna kun je deze locatie scannen.`,
+  timeUp:'De tijd is op.', locked:'Antwoord vastgezet.', yourAns:'Jullie antwoord:', noAns:'Er is geen antwoord gegeven.', atEnd:'Of het goed is, zien jullie aan het eind.',
+  tickedOne:'Deze locatie is afgevinkt. Loop rustig door naar een volgende plek.', mapBtn:'Naar de plattegrond', lockBtn:'Antwoord vastzetten', mapRun:'Naar de plattegrond, tijd loopt door',
+  sending:'Jullie antwoorden worden verstuurd…', offline:'Nog geen verbinding. We proberen het automatisch opnieuw.',
+  people:'personen', scoreLine:t => `goed beantwoord · tijd bij de vragen ${t}`, good:'Goed', bad:'Fout', none:'Geen antwoord', right:'Goed antwoord:',
+  testResult:'In de testmodus is er geen score. Dit hebben jullie gekozen:',
+  crew:'Laat dit scherm zien aan de crew bij de uitgang.', moreT:'Benieuwd wat CrossWise nog meer doet?',
+  moreP:'CrossWise is de praktijkomgeving van SPOT. Studenten en docenten van Alfa-college, Hanze, NHL Stenden, Noorderpoort en de Rijksuniversiteit Groningen leren daar samen met cultuurprofessionals.',
+  moreBtn:'Over CrossWise', time:'Tijd'},
+ en: {app:'Backstage hunt', logo:['Backstage','hunt'], event:'180 Days of CrossWise · De Oosterpoort',
+  intro:'Go behind the scenes, solve a task at each spot and discover what CrossWise students make.',
+  langQ:'Taal · Language', go:'Let’s go', code:c => `Group code ${c}`,
+  test:'Test mode: this app is not connected to the database yet. Answers are not saved and there is no score.',
+  teamQ:'What is your group called?', sizeQ:'How many of you are there?', defTeam:'',
+  rules:m => `You visit six locations, in any order you like. The timer only runs at a location: from scanning the QR code until you lock in your answer, with at most ${m} minutes per question. Walking between locations does not count, so take it easy in the building.`,
+  begin:'Start the hunt', busyStart:'One moment…', netErr:'That did not work. Check your internet connection and try again.', nameErr:'Fill in a group name first.',
+  pendingNote:n => `After signing up, ${n} opens automatically.`,
+  allDone:'All ticked off', ticked:'locations ticked off', busy:'Now:', back:'Back to the question', seeResult:'See your result',
+  howto:'At a location, scan the QR code with your phone camera. The timer for that question starts right away.',
+  mapNote:'Schematic map. You choose which spot to do next. Walking does not count towards your time.',
+  finishFirst:n => `Finish ${n} first. Then you can scan this location.`,
+  timeUp:'Time is up.', locked:'Answer locked in.', yourAns:'Your answer:', noAns:'No answer was given.', atEnd:'You will find out at the end whether it is right.',
+  tickedOne:'This location is ticked off. Walk calmly to the next spot.', mapBtn:'To the map', lockBtn:'Lock in answer', mapRun:'To the map, the timer keeps running',
+  sending:'Sending your answers…', offline:'No connection yet. We will try again automatically.',
+  people:'people', scoreLine:t => `correct · time at the questions ${t}`, good:'Correct', bad:'Wrong', none:'No answer', right:'Correct answer:',
+  testResult:'Test mode has no score. This is what you chose:',
+  crew:'Show this screen to the crew at the exit.', moreT:'Curious what else CrossWise does?',
+  moreP:'CrossWise is the practice environment of SPOT, where students and teachers from Alfa-college, Hanze, NHL Stenden, Noorderpoort and the University of Groningen learn together with culture professionals.',
+  moreBtn:'About CrossWise (in Dutch)', time:'Time'}
+};
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pic = (p, cls) => p.img ? `<div class="pic ${cls}" style="background-image:url(img/${p.img}.jpg)">` : `<div class="pic game ${cls}">${GAME}`;
-const fresh = () => ({lang:'nl',screen:'start',team:'',size:3,limit:240,speed:1,pl:{},active:null,pick:null,t0:null,t1:null,clock:0});
+const fresh = () => ({lang:'nl', code:'', screen:'start', team:null, size:3, pl:{}, active:null, pick:null, pending:null, notice:null, queue:[], result:null, err:null});
 let S = fresh();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.pl) S = Object.assign(fresh(), s); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
-window.claude?.hot?.snapshot?.(() => S);
+let t = I18N[S.lang] || I18N.nl;
+const tx = (p, k) => (p[S.lang] || p.nl)[k];
+const pic = (p, cls) => p.img ? `<div class="pic ${cls}" style="background-image:url(img/${p.img}.jpg)">` : `<div class="pic game ${cls}">${GAME}`;
+const byId = id => P.find(p => p.id === id);
 
+// Tijd: alleen de tijd bij een locatie telt, van scannen tot vastzetten.
+const now = () => Date.now();
+const spent = r => r.done ? r.sec : Math.min(LIMIT, (now() - r.start) / 1000);
+const left = r => Math.max(0, LIMIT - spent(r));
+const totalSec = () => Object.values(S.pl).reduce((s, r) => s + spent(r), 0);
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const mmssUp = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const doneCount = () => P.filter(p => S.pl[p.id]?.done).length;
+const allDone = () => doneCount() === N;
+
+// Database
+async function rpc(fn, args) {
+ const h = {'Content-Type':'application/json', apikey:CFG.supabaseKey};
+ if (CFG.supabaseKey.startsWith('eyJ')) h.Authorization = 'Bearer ' + CFG.supabaseKey;
+ const r = await fetch(CFG.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, {method:'POST', headers:h, body:JSON.stringify(args)});
+ const txt = await r.text();
+ if (!r.ok) { const e = new Error(txt); e.status = r.status; throw e; }
+ return txt ? JSON.parse(txt) : null;
+}
+let flushing = false;
+async function flush() {
+ if (!LIVE || flushing || !S.team) return;
+ flushing = true;
+ try {
+  while (S.queue.length) {
+   const x = S.queue[0];
+   try {
+    if (x.k === 'open') await rpc('open_location', {p_team:S.team.id, p_location:x.loc});
+    else await rpc('submit_answer', {p_team:S.team.id, p_location:x.loc, p_choice:x.choice, p_timed_out:x.out, p_seconds:x.sec});
+   } catch(e) { if (!e.status || e.status >= 500 || e.status === 429) throw e; console.warn('overgeslagen', x, e.message); }
+   S.queue.shift(); save();
+  }
+ } catch(e) { /* geen verbinding: later opnieuw */ }
+ flushing = false;
+ if (S.screen === 'uitslag' && !S.queue.length && !S.result) loadResult();
+}
+let loading = false;
+async function loadResult() {
+ if (!LIVE || loading || S.result) return;
+ loading = true;
+ try { S.result = await rpc('get_result', {p_team:S.team.id}); S.err = null; save(); }
+ catch(e) { S.err = 'offline'; }
+ loading = false;
+ if (S.screen === 'uitslag') render();
+}
+
+// Geluid
 let ac = null;
 const unlock = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } };
 const bell = () => {
  try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e) {}
- if (ac) [0, .35, .7].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 1320; o.type = 'sine';
+ if (ac) [0, .35, .7].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 1320;
   g.gain.setValueAtTime(.0001, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(.4, ac.currentTime + d + .01); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d + .3);
   o.connect(g).connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .32); });
  const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
 };
 
-const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const doneCount = () => P.filter(p => S.pl[p.id]?.done).length;
-const allDone = () => doneCount() === P.length;
-const elapsed = () => S.t0 != null ? ((S.t1 ?? S.clock) - S.t0) : 0;
-const running = () => S.t0 != null && S.t1 == null;
-
 function go(screen, extra) { S.screen = screen; Object.assign(S, extra || {}); save(); render(); }
 
 function scan(id) {
- const p = P.find(x => x.id === id); if (!p) return;
- if (S.active && S.active !== id) { go('plek', {pick:S.active}); return; }
- if (!S.pl[id]) { S.pl[id] = {left:S.limit, ans:null, done:false, out:false}; S.active = id; }
- go('plek', {pick:id});
+ const p = byId(id); if (!p) return;
+ if (!S.team) { S.pending = id; go(S.screen === 'aanmelden' ? 'aanmelden' : 'start'); return; }
+ if (S.active && S.active !== id && !S.pl[S.active].done) { go('plek', {pick:S.active, notice:id}); return; }
+ if (!S.pl[id]) {
+  S.pl[id] = {start:now(), ans:null, done:false, out:false, sec:null}; S.active = id;
+  S.queue.push({k:'open', loc:id}); flush();
+ }
+ go('plek', {pick:id, notice:null});
 }
 function lockIn(id, out) {
  const r = S.pl[id]; if (!r || r.done) return;
- r.done = true; r.out = !!out; if (S.active === id) S.active = null;
+ r.sec = out ? LIMIT : Math.round(spent(r)); r.done = true; r.out = !!out;
+ if (S.active === id) S.active = null;
+ S.queue.push({k:'answer', loc:id, choice:r.ans, out:!!out, sec:r.sec});
  if (out) bell();
- if (allDone()) S.t1 = S.clock;
- save(); render();
+ save(); render(); flush();
 }
-
-const ABOUT = 'https://www.spotgroningen.nl/events/crosswise/over-crosswise';
-const I18N = {
- nl: {app:'Backstage speurtocht', logo:['Backstage','speurtocht'], event:'180 Days of CrossWise · De Oosterpoort',
-  intro:'Kijk achter de schermen, los per plek een opdracht op en ontdek wat studenten van CrossWise maken. Scan de QR-code die jullie groepje bij de ingang heeft gekregen.',
-  langQ:'Taal · Language', scanGroup:'Groeps-QR scannen', demoNote:'In de demo staat deze knop voor het scannen met de camera van de telefoon.',
-  recog:'Groepscode herkend', teamQ:'Hoe heet jullie groepje?', sizeQ:'Met hoeveel zijn jullie?', defTeam:'De Roadies',
-  rules:m => `Jullie lopen zes locaties langs, in een volgorde die jullie zelf kiezen. Per locatie hebben jullie ${m} minuten.`, begin:'Start de speurtocht',
-  allDone:'Alles afgevinkt', ticked:'locaties afgevinkt', busy:'Bezig:', back:'Terug naar de vraag', seeResult:'Bekijk jullie uitslag',
-  mapNote:'Schematische plattegrond. Kies zelf welke plek je als volgende doet.', scanLoc:'QR-code bij een locatie scannen',
-  aim:'Richt de camera op de QR-code bij de locatie. De tijd start direct.', demoPick:'Demo: kies welke code je scant', already:'al gedaan', toMap:'Terug naar de plattegrond',
-  timeUp:'De tijd is op.', locked:'Antwoord vastgezet.', yourAns:'Jullie antwoord:', noAns:'Er is geen antwoord gegeven.', atEnd:'Of het goed is, zien jullie aan het eind.',
-  tickedOne:'Deze locatie is afgevinkt. Loop door naar een volgende plek.', mapBtn:'Naar de plattegrond', lockBtn:'Antwoord vastzetten', mapRun:'Naar de plattegrond, tijd loopt door',
-  people:'personen', scoreLine:t => `goed beantwoord, totale tijd ${t}`, good:'Goed', bad:'Fout', none:'Geen antwoord', right:'Goed antwoord:',
-  crew:'Laat dit scherm zien aan de crew bij de uitgang.', moreT:'Benieuwd wat CrossWise nog meer doet?',
-  moreP:'CrossWise is de praktijkomgeving van SPOT. Studenten en docenten van Alfa-college, Hanze, NHL Stenden, Noorderpoort en de Rijksuniversiteit Groningen leren daar samen met cultuurprofessionals.',
-  moreBtn:'Over CrossWise', total:'Totaal', zones:{'Kleedkamers':'Kleedkamers'}},
- en: {app:'Backstage hunt', logo:['Backstage','hunt'], event:'180 Days of CrossWise · De Oosterpoort',
-  intro:'Go behind the scenes, solve a task at each spot and discover what CrossWise students make. Scan the QR code your group received at the entrance.',
-  langQ:'Taal · Language', scanGroup:'Scan group QR', demoNote:'In this demo, this button stands in for scanning with the phone camera.',
-  recog:'Group code recognised', teamQ:'What is your group called?', sizeQ:'How many of you are there?', defTeam:'The Roadies',
-  rules:m => `You visit six locations, in any order you like. You have ${m} minutes at each location.`, begin:'Start the hunt',
-  allDone:'All ticked off', ticked:'locations ticked off', busy:'Now:', back:'Back to the question', seeResult:'See your result',
-  mapNote:'Schematic map. You choose which spot to do next.', scanLoc:'Scan a location QR code',
-  aim:'Point the camera at the QR code at the location. The timer starts right away.', demoPick:'Demo: choose which code to scan', already:'done', toMap:'Back to the map',
-  timeUp:'Time is up.', locked:'Answer locked in.', yourAns:'Your answer:', noAns:'No answer was given.', atEnd:'You will find out at the end whether it is right.',
-  tickedOne:'This location is ticked off. Move on to the next spot.', mapBtn:'To the map', lockBtn:'Lock in answer', mapRun:'To the map, the timer keeps running',
-  people:'people', scoreLine:t => `correct, total time ${t}`, good:'Correct', bad:'Wrong', none:'No answer', right:'Correct answer:',
-  crew:'Show this screen to the crew at the exit.', moreT:'Curious what else CrossWise does?',
-  moreP:'CrossWise is the practice environment of SPOT, where students and teachers from Alfa-college, Hanze, NHL Stenden, Noorderpoort and the University of Groningen learn together with culture professionals.',
-  moreBtn:'About CrossWise (in Dutch)', total:'Total', zones:{'Kleedkamers':'Dressing rooms'}}
-};
-let t = I18N.nl;
-const tx = (p, k) => (S.lang === 'en' && p.en && p.en[k] != null) ? p.en[k] : p[k];
 
 const views = {
  start: () => `
-  ${pic(P[0], 'hero').replace('img/keuken', 'img/grotezaal')}<div class="logo">${t.logo[0]}<br><span>${t.logo[1]}</span></div></div>
-  <span class="k">${t.event}</span>
+  ${pic({img:'grotezaal'}, 'hero')}<div class="logo">${t.logo[0]}<br><span>${t.logo[1]}</span></div></div>
+  <span class="k">${t.event}${S.code ? ' · ' + esc(t.code(S.code)) : ''}</span>
   <p>${t.intro}</p>
+  ${LIVE ? '' : `<div class="testmode">${t.test}</div>`}
   <span class="k">${t.langQ}</span>
   <div class="chipset two"><button class="chip" data-a="lang" data-v="nl" lang="nl" aria-pressed="${S.lang==='nl'}">Nederlands</button><button class="chip" data-a="lang" data-v="en" lang="en" aria-pressed="${S.lang==='en'}">English</button></div>
-  <button class="btn" data-a="groepqr">${ICO.scan}${t.scanGroup}</button>
-  <p class="note">${t.demoNote}</p>`,
+  <button class="btn" data-a="aanmelden">${t.go}</button>`,
  aanmelden: () => `
-  <span class="k">${t.recog}</span>
   <h3>${t.teamQ}</h3>
-  <input class="field" id="team" maxlength="24" autocomplete="off" aria-label="${t.teamQ}" value="${esc(S.team || t.defTeam)}">
+  <input class="field" id="team" maxlength="24" autocomplete="off" aria-label="${t.teamQ}" value="${esc(S.draft || '')}">
   <span class="k">${t.sizeQ}</span>
   <div class="chipset">${[2,3,4].map(n => `<button class="chip" data-a="size" data-v="${n}" aria-pressed="${S.size===n}">${n}</button>`).join('')}</div>
-  <p class="note">${t.rules(S.limit/60)}</p>
-  <button class="btn" data-a="begin">${t.begin}</button>`,
+  <p class="note">${t.rules(LIMIT/60)}</p>
+  ${S.pending ? `<p class="note">${esc(t.pendingNote(tx(byId(S.pending), 'n')))}</p>` : ''}
+  ${S.err ? `<div class="err" role="alert">${S.err === 'name' ? t.nameErr : t.netErr}</div>` : ''}
+  <button class="btn" data-a="begin" ${starting ? 'disabled' : ''}>${starting ? t.busyStart : t.begin}</button>`,
  kaart: () => {
-  const n = doneCount(), act = S.active && P.find(p => p.id === S.active);
+  const n = doneCount(), act = S.active && byId(S.active);
   const spot = p => { const r = S.pl[p.id], i = P.indexOf(p) + 1; const cls = r?.done ? 'done' : (S.active === p.id ? 'live' : '');
    return `<div class="spot ${cls}">${pic(p, '')}<span class="badge">${r?.done ? '✓' : i}</span></div><span class="nm">${esc(tx(p, 'n'))}</span></div>`; };
+  const zn = z => (D.zoneNames[S.lang] || {})[z] || z;
   return `
-  <div class="hud"><span class="big">${n}/6</span><span>${n === 6 ? t.allDone : t.ticked}</span><div class="prog"><i style="width:${n/6*100}%"></i></div></div>
-  ${act ? `<div class="banner"><span>${t.busy} <b>${esc(tx(act, 'n'))}</b></span><b data-clock>${mmss(S.pl[act.id].left)}</b></div><button class="btn" data-a="open" data-v="${act.id}">${t.back}</button>` : ''}
+  <div class="hud"><span class="big">${n}/${N}</span><span>${n === N ? t.allDone : t.ticked}</span><div class="prog"><i style="width:${n/N*100}%"></i></div></div>
+  ${act ? `<div class="banner"><span>${t.busy} <b>${esc(tx(act, 'n'))}</b></span><b data-clock>${mmssUp(left(S.pl[act.id]))}</b></div><button class="btn" data-a="open" data-v="${act.id}">${t.back}</button>` : ''}
   ${allDone() ? `<button class="btn" data-a="uitslag">${t.seeResult}</button>` : ''}
-  <div class="map">${ZONES.map(([z, wide]) => `<div class="zone ${wide ? 'wide' : ''}"><span>${t.zones[z] || z}</span><div class="spots">${P.filter(p => p.z === z).map(spot).join('')}</div></div>`).join('')}</div>
-  <p class="note">${t.mapNote}</p>
-  ${!act && !allDone() ? `<button class="btn" data-a="scanner">${ICO.scan}${t.scanLoc}</button>` : ''}`;
+  ${!act && !allDone() ? `<div class="howto">${ICO.scan}<span>${t.howto}</span></div>` : ''}
+  <div class="map">${D.zones.map(([z, wide]) => `<div class="zone ${wide ? 'wide' : ''}"><span>${esc(zn(z))}</span><div class="spots">${P.filter(p => p.z === z).map(spot).join('')}</div></div>`).join('')}</div>
+  <p class="note">${t.mapNote}</p>`;
  },
- scanner: () => `
-  <div class="finder" style="background-image:url(img/gang.jpg)"><i></i></div>
-  <p>${t.aim}</p>
-  <span class="k">${t.demoPick}</span>
-  <div class="pick">${P.map(p => `<button data-a="scan" data-v="${p.id}" ${S.pl[p.id]?.done ? 'disabled' : ''}>${esc(tx(p, 'n'))}${S.pl[p.id]?.done ? `<br><span class="note">${t.already}</span>` : ''}</button>`).join('')}</div>
-  <button class="btn ghost" data-a="kaart">${t.toMap}</button>`,
  plek: () => {
-  const p = P.find(x => x.id === S.pick), r = S.pl[p.id], a = tx(p, 'a');
+  const p = byId(S.pick), r = S.pl[p.id], a = tx(p, 'a');
   const head = `${pic(p, 'lochead')}<span class="k">${esc(tx(p, 'p'))} · ${esc(tx(p, 'o'))}</span><h3>${esc(tx(p, 'n'))}</h3></div>`;
+  const note = S.notice && byId(S.notice) ? `<div class="err" role="status">${esc(t.finishFirst(tx(p, 'n')))}</div>` : '';
   if (r.done) return head + `
    <div class="locked">${r.out ? ICO.bell : ICO.check}<div><b>${r.out ? t.timeUp : t.locked}</b><br>${r.ans != null ? `${t.yourAns} ${L[r.ans]}. ${esc(a[r.ans])}.` : t.noAns} ${t.atEnd}</div></div>
    <p>${t.tickedOne}</p>
    <button class="btn" data-a="kaart">${t.mapBtn}</button>`;
-  return head + `
-   <div class="tim"><div class="ring" data-ring><svg viewBox="0 0 104 104"><circle class="tr" cx="52" cy="52" r="${R}"/><circle class="fg" data-fg cx="52" cy="52" r="${R}" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC * (1 - r.left / S.limit)}"/></svg><span class="t" data-clock>${mmss(r.left)}</span></div>
+  return head + note + `
+   <div class="tim"><div class="ring" data-ring><svg viewBox="0 0 104 104"><circle class="tr" cx="52" cy="52" r="${R}"/><circle class="fg" data-fg cx="52" cy="52" r="${R}" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC * (1 - left(r) / LIMIT)}"/></svg><span class="t" data-clock>${mmssUp(left(r))}</span></div>
    <div class="task">${esc(tx(p, 't'))}</div></div>
    <div class="q">${esc(tx(p, 'q'))}</div>
    <div class="opts">${a.map((x, i) => `<button class="opt" data-a="kies" data-v="${i}" aria-pressed="${r.ans===i}"><b>${L[i]}</b>${esc(x)}</button>`).join('')}</div>
@@ -441,99 +314,99 @@ const views = {
    <button class="btn ghost" data-a="kaart">${t.mapRun}</button>`;
  },
  uitslag: () => {
-  const good = P.filter(p => S.pl[p.id]?.ans === p.c).length;
+  const more = `<p>${t.crew}</p><div class="more"><b>${t.moreT}</b><p>${t.moreP}</p><a class="btn ghost" href="${ABOUT}" target="_blank" rel="noopener">${t.moreBtn} ↗</a></div>`;
+  if (!LIVE) return `
+   <div class="scorecard"><span>${esc(S.team.name)} · ${S.team.size} ${t.people}</span><span class="score">–</span><span>${t.time} ${mmss(totalSec())}</span></div>
+   <div class="testmode">${t.testResult}</div>
+   <div class="res">${P.map(p => { const a = S.pl[p.id]?.ans; return `<div><b>${esc(tx(p, 'n'))}</b><br>${esc(tx(p, 'q'))}<br>${a == null ? t.none : L[a] + '. ' + esc(tx(p, 'a')[a])}</div>`; }).join('')}</div>` + more;
+  if (!S.result) return `<div class="spin" role="status" aria-label="${t.sending}"></div><p style="text-align:center">${t.sending}</p>${S.err ? `<p class="note" style="text-align:center">${t.offline}</p>` : ''}`;
+  const rows = S.result, good = rows.filter(x => x.choice != null && x.choice === x.correct).length, sec = rows[0]?.total_seconds ?? Math.round(totalSec());
   return `
-  <div class="scorecard"><span>${esc(S.team)} · ${S.size} ${t.people}</span><span class="score">${good}/6</span><span>${t.scoreLine(mmss(elapsed()))}</span></div>
-  <div class="res">${P.map(p => { const a = S.pl[p.id]?.ans; const g = a == null ? `<span class="tag n">${t.none}</span>` : a === p.c ? `<span class="tag g">${t.good}</span>` : `<span class="tag f">${t.bad}</span>`;
-   return `<div>${g}<b>${esc(tx(p, 'n'))}</b><br>${esc(tx(p, 'q'))}<br>${t.right} ${L[p.c]}. ${esc(tx(p, 'a')[p.c])}</div>`; }).join('')}</div>
-  <p>${t.crew}</p>
-  <div class="more"><b>${t.moreT}</b><p>${t.moreP}</p><a class="btn ghost" href="${ABOUT}" target="_blank" rel="noopener">${t.moreBtn} ↗</a></div>`;
+  <div class="scorecard"><span>${esc(S.team.name)} · ${S.team.size} ${t.people}</span><span class="score">${good}/${N}</span><span>${t.scoreLine(mmss(sec))}</span></div>
+  <div class="res">${P.map(p => { const x = rows.find(y => y.location_id === p.id) || {}; const a = x.choice;
+   const g = a == null ? `<span class="tag n">${t.none}</span>` : a === x.correct ? `<span class="tag g">${t.good}</span>` : `<span class="tag f">${t.bad}</span>`;
+   return `<div>${g}<b>${esc(tx(p, 'n'))}</b><br>${esc(tx(p, 'q'))}${x.correct != null ? `<br>${t.right} ${L[x.correct]}. ${esc(tx(p, 'a')[x.correct])}` : ''}</div>`; }).join('')}</div>` + more;
  }
 };
 
+let starting = false;
+async function begin() {
+ const name = $('team').value.trim(); S.draft = $('team').value;
+ if (!name) { go('aanmelden', {err:'name'}); return; }
+ starting = true; S.err = null; render();
+ try {
+  const id = LIVE ? await rpc('start_team', {p_code:S.code || null, p_name:name, p_size:S.size, p_lang:S.lang}) : 'test-' + now();
+  starting = false;
+  S.team = {id, name, size:S.size}; S.err = null; S.draft = '';
+  const pend = S.pending; S.pending = null;
+  go('kaart'); if (pend) scan(pend);
+ } catch(e) { starting = false; go('aanmelden', {err:'net'}); }
+}
+
 function render() {
  t = I18N[S.lang] || I18N.nl;
+ document.documentElement.lang = S.lang;
  if (S.screen === 'plek' && !S.pl[S.pick]) S.screen = 'kaart';
- $('screen').lang = S.lang;
+ if (S.team && (S.screen === 'start' || S.screen === 'aanmelden')) S.screen = 'kaart';
+ const keep = $('team') && document.activeElement === $('team');
  $('view').innerHTML = views[S.screen]();
- const named = S.team && S.screen !== 'start' && S.screen !== 'aanmelden';
- $('barL').innerHTML = named ? `<b>${esc(S.team)}</b>` : t.app;
- $('barR').textContent = running() ? t.total + ' ' + mmss(elapsed()) : '';
+ $('barL').innerHTML = S.team ? `<b>${esc(S.team.name)}</b>` : t.app;
+ $('barR').textContent = S.team && Object.keys(S.pl).length ? t.time + ' ' + mmss(totalSec()) : '';
  document.querySelectorAll('#lang [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lang));
- $('limit').value = String(S.limit); $('speed').value = String(S.speed);
- $('view').scrollTop = 0;
+ if (keep) $('team').focus();
+ window.scrollTo(0, 0);
+ if (S.screen === 'uitslag') { if (S.queue.length) flush(); else if (LIVE && !S.result) loadResult(); }
 }
 function setLang(l) {
  if (!I18N[l] || l === S.lang) return;
- const inp = $('team'); if (inp) S.team = inp.value === t.defTeam ? '' : inp.value;
- S.lang = l; save(); const y = $('view').scrollTop; render(); $('view').scrollTop = y;
+ if ($('team')) S.draft = $('team').value;
+ S.lang = l; save(); const y = window.scrollY; render(); window.scrollTo(0, y);
 }
-$('lang').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) setLang(b.dataset.l); });
 
 $('view').addEventListener('click', e => {
  unlock();
  const b = e.target.closest('[data-a]'); if (!b) return;
  const a = b.dataset.a, v = b.dataset.v;
  if (a === 'lang') setLang(v);
- else if (a === 'groepqr') go('aanmelden');
- else if (a === 'size') { S.team = $('team').value; go('aanmelden', {size:+v}); }
- else if (a === 'begin') { const nm = $('team').value.trim() || t.defTeam; go('kaart', {team:nm, t0:S.t0 ?? S.clock}); }
- else if (a === 'kaart') go('kaart');
- else if (a === 'scanner') go('scanner');
- else if (a === 'scan') scan(v);
- else if (a === 'open') go('plek', {pick:v});
+ else if (a === 'aanmelden') go('aanmelden', {err:null});
+ else if (a === 'size') { S.draft = $('team').value; go('aanmelden', {size:+v}); }
+ else if (a === 'begin') begin();
+ else if (a === 'kaart') go('kaart', {notice:null});
+ else if (a === 'open') go('plek', {pick:v, notice:null});
  else if (a === 'uitslag') go('uitslag');
  else if (a === 'kies') { const r = S.pl[S.pick]; if (r && !r.done) { r.ans = +v; save(); render(); } }
  else if (a === 'vast') lockIn(S.pick, false);
 });
-$('limit').addEventListener('change', e => { S.limit = +e.target.value; for (const id in S.pl) { const r = S.pl[id]; if (!r.done) r.left = Math.min(r.left, S.limit); } save(); render(); });
-$('speed').addEventListener('change', e => { S.speed = +e.target.value; save(); });
-$('reset').addEventListener('click', () => { const lim = S.limit, sp = S.speed, lg = S.lang; S = fresh(); S.limit = lim; S.speed = sp; S.lang = lg; save(); render(); });
+$('view').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'team') begin(); });
+$('lang').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) setLang(b.dataset.l); });
 
-let last = Date.now();
 setInterval(() => {
- const now = Date.now(), dt = (now - last) / 1000 * S.speed; last = now;
- if (running()) S.clock += dt;
  const r = S.active && S.pl[S.active];
  if (r && !r.done) {
-  r.left -= dt;
-  if (r.left <= 0) { r.left = 0; lockIn(S.active, true); return; }
-  document.querySelectorAll('[data-clock]').forEach(el => { el.textContent = mmss(r.left); });
+  if (left(r) <= 0) { lockIn(S.active, true); return; }
+  document.querySelectorAll('[data-clock]').forEach(el => { el.textContent = mmssUp(left(r)); });
   const ring = document.querySelector('[data-ring]');
-  if (ring) { ring.classList.toggle('warn', r.left <= 30); ring.querySelector('[data-fg]').style.strokeDashoffset = CIRC * (1 - r.left / S.limit); }
+  if (ring) { ring.classList.toggle('warn', left(r) <= 30); ring.querySelector('[data-fg]').style.strokeDashoffset = CIRC * (1 - left(r) / LIMIT); }
+  $('barR').textContent = t.time + ' ' + mmss(totalSec());
  }
- if (running()) $('barR').textContent = t.total + ' ' + mmss(elapsed());
- if (Math.random() < .2) save();
 }, 250);
+setInterval(() => { if (S.queue.length) flush(); }, 8000);
+window.addEventListener('online', flush);
 
 function route() {
- const h = location.hash.slice(1);
- document.body.classList.toggle('pres', h === 'presentatie');
- if (h === 'presentatie' || h === 'pagina') window.scrollTo(0, 0);
- if (h === 'en' || h === 'nl') setLang(h);
- if (h.startsWith('groep-') && S.screen === 'start') go('aanmelden');
- else if (h.startsWith('plek-') && S.t0 != null) scan(h.slice(5));
+ const h = decodeURIComponent(location.hash.slice(1));
+ if (!h) return;
+ history.replaceState(null, '', location.pathname + location.search);
+ if (h === 'reset') { const lg = S.lang; S = fresh(); S.lang = lg; save(); render(); }
+ else if (h === 'en' || h === 'nl') setLang(h);
+ else if (h.startsWith('groep-')) { if (!S.team) { S.code = h.slice(6).slice(0, 12); save(); render(); } }
+ else if (h.startsWith('plek-')) scan(h.slice(5));
 }
 window.addEventListener('hashchange', route);
 
-$('cards').innerHTML = P.map((p, i) => `
- <div class="card">${pic(p, '')}</div><div class="in">
-  <span class="st ${p.ex ? '' : 'vast'}">${p.ex ? 'Voorbeeldvraag' : 'Vraag staat vast'}</span>
-  <h3>${i+1}. ${esc(p.n)}</h3>
-  <span class="meta">${esc(p.p)} · ${esc(p.o)}${p.w ? ' · ' + esc(p.w) : ''}</span>
-  <p>${esc(p.t)}</p>
-  <b>${esc(p.q)}</b>
-  <ol type="A">${p.a.map((a, j) => `<li class="${j===p.c ? 'c' : ''}">${esc(a)}</li>`).join('')}</ol>
- </div></div>`).join('');
-
-const codes = [{h:'groep-01', t:'Start', s:'Groepje 1 · bij de ingang', start:1}].concat(P.map(p => ({h:'plek-' + p.id, t:p.n, s:p.p})));
-$('qrs').innerHTML = codes.map((c, i) => `<div class="qr ${c.start ? 'start' : ''}"><div class="code" id="qr${i}"></div><b>${esc(c.t)}</b><small>${esc(c.s)}</small></div>`).join('');
-const base = /claudeusercontent\.com$|claude\.ai$/.test(location.hostname) ? BASE : location.href.split('#')[0];
-if (window.QRCode) codes.forEach((c, i) => { try { new QRCode($('qr' + i), {text: base + '#' + c.h, width:128, height:128, colorDark:'#1c001f', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M}); } catch(e) {} });
-else codes.forEach((c, i) => { $('qr' + i).textContent = '#' + c.h; });
-
 render();
 route();
+flush();
 }
 </script>
 </body>

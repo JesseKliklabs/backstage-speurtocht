@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Crewscherm · Backstage speurtocht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--s1:#2b1330;--s2:#36193b;--s3:#4d2c52;--sm:#c7b2ca;--sw:#f7f1f8;--sd:#1c001f;--tape:#97e0bf;--hot:#ff8f6b;--bad:#c8372d;--disp:Unbounded,"Arial Black",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(70% 50% at 100% 0%,#5a1d6b80,#0000 65%),linear-gradient(180deg,#1e0a21,#12051a);background-attachment:fixed;color:var(--sw);font:16px/1.5 Inter,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:28px max(4vw,16px) 48px}
+h1{font-family:var(--disp);text-transform:uppercase;font-size:clamp(24px,4vw,36px);line-height:1.1;margin:0 0 6px}
+.k{color:var(--sm);font-size:14px}
+form{max-width:380px;display:flex;flex-direction:column;gap:10px;margin-top:24px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--sm)}
+input{font:inherit;min-height:48px;border-radius:12px;border:1.5px solid var(--s3);background:var(--s1);color:var(--sw);padding:10px 14px}
+button{font:inherit;font-weight:800;min-height:48px;border-radius:12px;border:0;background:var(--tape);color:var(--sd);padding:10px 18px;cursor:pointer}
+button.ghost{background:transparent;color:var(--sw);border:1.5px solid var(--s3);min-height:40px;padding:6px 14px;font-size:14px}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.err{background:#c8372d33;border:1.5px solid var(--bad);border-radius:12px;padding:10px 12px;font-size:14px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 16px}
+.stat{background:var(--tape);color:var(--sd);border-radius:16px;padding:12px 18px;min-width:150px}
+.stat b{display:block;font-family:var(--disp);font-size:32px;line-height:1.1}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.tbl{overflow-x:auto;border-radius:16px;border:1px solid var(--s3)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--s3);white-space:nowrap}
+th{font-size:13px;color:var(--sm);font-weight:600;background:var(--s1)}
+td.n{font-family:var(--disp);font-weight:800}
+tr.klaar td{background:#97e0bf14}
+.bar{display:inline-block;width:80px;height:8px;border-radius:8px;background:var(--s3);vertical-align:middle;margin-right:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tape)}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--tape);color:var(--sd)}
+.empty{padding:24px;color:var(--sm)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div><h1>Crewscherm</h1><span class="k">Backstage speurtocht · 180 Days of CrossWise. Ververst elke 10 seconden.</span></div>
+  <button class="ghost" id="logout" hidden>Uitloggen</button>
+ </div>
+ <div id="msg"></div>
+ <div id="main"></div>
+</div>
+<script src="config.js"></script>
+<script>
+{
+const CFG = window.BT_CONFIG || {}, LIVE = !!(CFG.supabaseUrl && CFG.supabaseKey);
+const BASE = (CFG.supabaseUrl || '').replace(/\/+$/, ''), SK = 'bt-crew-session';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const hhmm = d => d ? new Date(d).toLocaleTimeString('nl-NL', {hour:'2-digit', minute:'2-digit'}) : '';
+let sess = null; try { sess = JSON.parse(sessionStorage.getItem(SK)); } catch(e) {}
+let timer = null;
+
+async function auth(grant, body) {
+ const r = await fetch(`${BASE}/auth/v1/token?grant_type=${grant}`, {method:'POST', headers:{'Content-Type':'application/json', apikey:CFG.supabaseKey}, body:JSON.stringify(body)});
+ const j = await r.json().catch(() => ({}));
+ if (!r.ok) { const e = new Error(grant === 'password' ? 'Inloggen mislukt. Check je e-mailadres en wachtwoord.' : 'Sessie verlopen, log opnieuw in.'); e.auth = true; throw e; }
+ sess = {access:j.access_token, refresh:j.refresh_token}; sessionStorage.setItem(SK, JSON.stringify(sess));
+}
+async function overview(retry = true) {
+ const r = await fetch(`${BASE}/rest/v1/rpc/crew_overview`, {method:'POST', headers:{'Content-Type':'application/json', apikey:CFG.supabaseKey, Authorization:'Bearer ' + sess.access}, body:'{}'});
+ if (r.status === 401 && retry && sess.refresh) { await auth('refresh_token', {refresh_token:sess.refresh}); return overview(false); }
+ const txt = await r.text();
+ if (!r.ok) {
+  const e = new Error(txt.includes('geen toegang') ? 'Dit account staat niet in de tabel crew. Voeg het e-mailadres toe in Supabase.' : 'Ophalen mislukt (' + r.status + '). We proberen het zo opnieuw.');
+  e.auth = txt.includes('geen toegang') || r.status === 401; throw e;
+ }
+ return JSON.parse(txt);
+}
+
+function loginView(msg) {
+ $('logout').hidden = true; clearInterval(timer); $('msg').innerHTML = '';
+ $('main').innerHTML = !LIVE ? `<p class="err" style="margin-top:24px">De app is nog niet gekoppeld aan Supabase. Vul eerst supabaseUrl en supabaseKey in config.js in.</p>` : `
+  <form id="f">
+   <label>E-mailadres<input type="email" id="em" autocomplete="username" required></label>
+   <label>Wachtwoord<input type="password" id="pw" autocomplete="current-password" required></label>
+   ${msg ? `<div class="err" role="alert">${esc(msg)}</div>` : ''}
+   <button type="submit">Inloggen</button>
+   <span class="k">Alleen voor de crew. Accounts maak je aan in Supabase onder Authentication, Users. Zet het e-mailadres ook in de tabel crew.</span>
+  </form>`;
+ const f = $('f'); if (f) f.addEventListener('submit', async e => {
+  e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Bezig…';
+  try { await auth('password', {email:$('em').value.trim(), password:$('pw').value}); start(); }
+  catch(err) { loginView(err.message); }
+ });
+}
+
+function rank(rows) {
+ const fin = rows.filter(r => r.finished_at).sort((a, b) => b.score - a.score || a.total_seconds - b.total_seconds);
+ const run = rows.filter(r => !r.finished_at).sort((a, b) => b.done - a.done || new Date(a.started_at) - new Date(b.started_at));
+ return [...fin, ...run];
+}
+async function refresh() {
+ let rows;
+ try { rows = rank(await overview()); $('msg').innerHTML = ''; }
+ catch(e) {
+  if (e.auth) { sessionStorage.removeItem(SK); sess = null; loginView(e.message); }
+  else $('msg').innerHTML = `<p class="err" style="margin-top:16px">${esc(e.message)}</p>`;
+  return;
+ }
+ const fin = rows.filter(r => r.finished_at), mensen = rows.reduce((s, r) => s + r.size, 0);
+ let place = 0;
+ $('main').innerHTML = `
+  <div class="stats">
+   <div class="stat"><b>${rows.length}</b>groepjes gestart</div>
+   <div class="stat"><b>${fin.length}</b>klaar</div>
+   <div class="stat"><b>${mensen}</b>deelnemers</div>
+  </div>
+  <p class="k">Klaar staat bovenaan: hoogste score eerst, bij gelijke score de kortste tijd bij de vragen. Lopen tussen de locaties telt niet mee. Bijgewerkt om ${new Date().toLocaleTimeString('nl-NL')}.</p>
+  <div class="tbl"><table>
+   <thead><tr><th>#</th><th>Groepje</th><th>Pers.</th><th>Taal</th><th>Voortgang</th><th>Score</th><th>Tijd bij vragen</th><th>Gestart</th><th>Code</th></tr></thead>
+   <tbody>${rows.length ? rows.map(r => `<tr class="${r.finished_at ? 'klaar' : ''}">
+    <td class="n">${r.finished_at ? ++place : ''}</td><td><b>${esc(r.name)}</b></td><td>${r.size}</td><td>${esc(String(r.lang).toUpperCase())}</td>
+    <td><span class="bar"><i style="width:${r.done / 6 * 100}%"></i></span>${r.done}/6 ${r.finished_at ? '<span class="tag">klaar</span>' : ''}</td>
+    <td class="n">${r.finished_at ? r.score + '/6' : ''}</td><td>${mmss(r.total_seconds)}</td><td>${hhmm(r.started_at)}</td><td>${esc(r.code)}</td></tr>`).join('')
+    : `<tr><td colspan="9" class="empty">Nog geen groepjes gestart.</td></tr>`}</tbody>
+  </table></div>`;
+}
+function start() { $('logout').hidden = false; $('main').innerHTML = '<p class="k" style="margin-top:24px">Laden…</p>'; refresh(); clearInterval(timer); timer = setInterval(refresh, 10000); }
+$('logout').addEventListener('click', () => { sessionStorage.removeItem(SK); sess = null; loginView(); });
+if (LIVE && sess) start(); else loginView();
+}
+</script>
+</body>
+</html>
